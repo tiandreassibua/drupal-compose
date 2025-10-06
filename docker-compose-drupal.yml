@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  drupal:
+    image: drupal:latest
+    ports:
+      - "80:80"
+    volumes:
+      - drupal-modules:/var/www/html/modules
+      - drupal-profiles:/var/www/html/profiles
+      - drupal-themes:/var/www/html/themes
+      - drupal-sites:/var/www/html/sites
+    environment:
+      - DRUPAL_DATABASE_HOST=postgresql
+      - DRUPAL_DATABASE_PORT=5432
+      - DRUPAL_DATABASE_NAME=${DB_NAME}
+      - DRUPAL_DATABASE_USERNAME=${DB_USER}
+      - DRUPAL_DATABASE_PASSWORD=${DB_PASS}
+    depends_on:
+      - postgresql
+    restart: unless-stopped
+
+  postgresql:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  drupal-modules:
+  drupal-profiles:
+  drupal-themes:
+  drupal-sites:
+  postgres-data:
